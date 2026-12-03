@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Rutinan Shalawat Nariyah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        arabic: ['"Amiri"', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        cream: {
+                            50: '#fdfcf8',
+                            100: '#f8f5ec',
+                            200: '#efe9d5',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream-50 text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950 min-h-screen flex flex-col">
+
+    <!-- Header Islami Elegan -->
+    <header class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white shadow-lg relative overflow-hidden">
+        <!-- Dekorasi Pola Geometris Halus -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+                <path d="M30 0L60 30L30 60L0 30Z" fill="none" stroke="currentColor" stroke-width="1"/>
+                <circle cx="30" cy="30" r="12" fill="none" stroke="currentColor" stroke-width="1"/>
+            </svg>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7 sm:py-9 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/50 border border-emerald-600/40 text-amber-300 text-xs font-medium mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Sistem Pembagian Bacaan Pondok</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                        Kalkulator Rutinan Shalawat Nariyah
+                    </h1>
+                    <p class="text-emerald-100/90 text-sm sm:text-base mt-1.5 max-w-xl">
+                        Hitung pembagian bacaan santri putra & putri secara otomatis dengan metode <span class="text-amber-300 font-semibold">Hibah Seragam</span> agar tepat mencapai target.
+                    </p>
+                </div>
+                <div class="bg-emerald-950/40 backdrop-blur-sm border border-emerald-700/50 rounded-2xl px-5 py-3 text-right self-start md:self-center">
+                    <p class="font-arabic text-xl sm:text-2xl text-amber-300 leading-relaxed" dir="rtl">
+                        اللَّهُمَّ صَلِّ صَلاَةً كَامِلَةً
+                    </p>
+                    <p class="text-[11px] text-emerald-200/80 mt-0.5" id="current-date-badge">Memuat tanggal...</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+            <!-- Kolom Kiri: Panel Input Data -->
+            <section class="lg:col-span-5 bg-white rounded-3xl shadow-sm border border-cream-200 p-5 sm:p-6">
+                <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-slate-900 text-base sm:text-lg">Data Peserta & Target</h2>
+                            <p class="text-xs text-slate-500">Ubah angka sesuai kehadiran santri</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-reset" title="Kembalikan ke pengaturan awal (11 Putra, 32 Putri, 4.444)"
+                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 px-3 py-2 rounded-xl transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Reset</span>
+                    </button>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Target Total Bacaan -->
+                    <div>
+                        <label for="input-target" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Target Total Bacaan
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="input-target" min="1" value="4444"
+                                class="w-full pl-4 pr-20 py-3 bg-cream-50 border border-slate-200 rounded-2xl text-lg font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all">
+                            <div class="absolute inset-y-0 right-2 flex items-center gap-1">
+                                <button type="button" onclick="setTarget(4444)" class="px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 rounded-lg transition">
+                                    4.444
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Default rutinan Nariyah adalah <span class="font-semibold text-slate-700">4.444</span> kali.</p>
+                    </div>
+
+                    <!-- Grid Input Santri Putra & Putri -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Santri Putra -->
+                        <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+                            <label for="input-putra" class="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
+                                <span>Santri Putra</span>
+                                <i data-lucide="user" class="w-4 h-4 text-emerald-600"></i>
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="adjustCount('putra', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-bold flex items-center justify-center transition active:scale-95">
+                                    -
+                                </button>
+                                <input type="number" id="input-putra" min="0" value="11"
+                                    class="w-full text-center py-2 bg-white border border-slate-200 rounded-xl text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <button type="button" onclick="adjustCount('putra', 1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-bold flex items-center justify-center transition active:scale-95">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Santri Putri -->
+                        <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80">
+                            <label for="input-putri" class="flex items-center justify-between text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
+                                <span>Santri Putri</span>
+                                <i data-lucide="user-check" class="w-4 h-4 text-amber-600"></i>
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="adjustCount('putri', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-bold flex items-center justify-center transition active:scale-95">
+                                    -
+                                </button>
+                                <input type="number" id="input-putri" min="0" value="32"
+                                    class="w-full text-center py-2 bg-white border border-slate-200 rounded-xl text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <button type="button" onclick="adjustCount('putri', 1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-bold flex items-center justify-center transition active:scale-95">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opsi Status Penghitung/Admin -->
+                    <div class="bg-cream-100/70 border border-cream-200 rounded-2xl p-4">
+                        <label class="flex items-start gap-3 cursor-pointer select-none">
+                            <input type="checkbox" id="check-admin-included" checked
+                                class="mt-1 w-5 h-5 rounded-md text-emerald-700 border-slate-300 focus:ring-emerald-600 cursor-pointer">
+                            <div class="text-sm">
+                                <span class="font-bold text-slate-800 block">Penghitung/Admin masuk hitungan Santri Putri</span>
+                                <span class="text-xs text-slate-600 leading-relaxed block mt-0.5" id="admin-status-desc">
+                                    Total peserta = Putra + Putri. Jumlah santri putri lainnya adalah (Putri - 1), dan kamu menanggung selisih hibah bacaan.
+                                </span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Ringkasan Total Orang -->
+                    <div class="flex items-center justify-between px-4 py-3 bg-emerald-950 text-white rounded-2xl">
+                        <span class="text-sm text-emerald-200 font-medium">Total Seluruh Peserta:</span>
+                        <span class="text-lg font-extrabold text-amber-300" id="total-participants-display">43 Orang</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kolom Kanan: Hasil Perhitungan & Langkah -->
+            <section class="lg:col-span-7 space-y-6">
+
+                <!-- Kotak Peringatan Validasi (Muncul jika kondisi khusus/hibah melebihi jatah awal) -->
+                <div id="validation-banner" class="hidden rounded-2xl p-4 border shadow-sm transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="validation-icon" class="mt-0.5 flex-shrink-0"></div>
+                        <div class="text-sm">
+                            <h3 id="validation-title" class="font-bold"></h3>
+                            <p id="validation-message" class="mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Ringkasan Utama (Highlight) -->
+                <div class="bg-white rounded-3xl shadow-sm border border-cream-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-emerald-800 to-emerald-700 px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-white">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-300"></i>
+                            <h2 class="font-bold text-base sm:text-lg">Hasil Pembagian Akhir</h2>
+                        </div>
+                        <span id="status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-400 text-emerald-950">
+                            Tepat 4.444
+                        </span>
+                    </div>
+
+                    <div class="p-5 sm:p-6 space-y-5">
+                        <!-- 2 Kartu Highlight: Santri Lain vs Penghitung -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Jatah Santri Lain -->
+                            <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-5 relative overflow-hidden">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 block mb-1">
+                                    Jatah Seragam Santri Lain
+                                </span>
+                                <div class="flex items-baseline gap-2 my-1">
+                                    <span id="res-uniform-count" class="text-4xl font-extrabold text-emerald-950">104</span>
+                                    <span class="text-sm font-semibold text-emerald-800">kali / orang</span>
+                                </div>
+                                <p id="res-uniform-detail" class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                    Untuk <strong class="text-slate-800">42 santri</strong> (11 Putra + 31 Putri lainnya)
+                                </p>
+                            </div>
+
+                            <!-- Jatah Penghitung (Kamu) -->
+                            <div class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-5 relative overflow-hidden">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-800 block mb-1">
+                                    Jatah Penghitung (Kamu)
+                                </span>
+                                <div class="flex items-baseline gap-2 my-1">
+                                    <span id="res-admin-count" class="text-4xl font-extrabold text-amber-900">76</span>
+                                    <span class="text-sm font-semibold text-amber-800">kali bacaan</span>
+                                </div>
+                                <p id="res-admin-detail" class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                    Dari jatah awal 104 dikurangi hibah 28 bacaan
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Baris Verifikasi Matematika -->
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+                                <i data-lucide="calculator" class="w-4 h-4 text-emerald-700 flex-shrink-0"></i>
+                                <span>Verifikasi Total:</span>
+                            </div>
+                            <div id="res-verification" class="text-sm sm:text-base font-bold text-slate-900 font-mono">
+                                (42 × 104) + 76 = 4.444
+                            </div>
+                        </div>
+
+                        <!-- Tombol Aksi Salin Pengumuman WhatsApp -->
+                        <div class="pt-1">
+                            <button type="button" id="btn-copy-wa"
+                                class="w-full py-3.5 px-5 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-bold rounded-2xl shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                                <i data-lucide="copy" class="w-5 h-5"></i>
+                                <span>Salin Pengumuman WhatsApp</span>
+                            </button>
+                            <!-- Toast Feedback Salin -->
+                            <div id="copy-feedback" class="hidden mt-3 p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold text-center flex items-center justify-center gap-2">
+                                <i data-lucide="check" class="w-4 h-4 text-emerald-700"></i>
+                                <span>Teks pengumuman berhasil disalin! Siap ditempel (Paste) ke grup WhatsApp.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion / Rincian Langkah Perhitungan 1-2-3 -->
+                <div class="bg-white rounded-3xl shadow-sm border border-cream-200 overflow-hidden">
+                    <button type="button" id="toggle-steps-btn"
+                        class="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                                <i data-lucide="list-ordered" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Rincian Alur & Logika Perhitungan</h3>
+                                <p class="text-xs text-slate-500">Lihat langkah pembagian awal hingga hibah</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" id="steps-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180"></i>
+                    </button>
+
+                    <div id="steps-content" class="px-6 pb-6 pt-2 border-t border-slate-100 space-y-4">
+                        <!-- Langkah 1 -->
+                        <div class="relative pl-8 before:content-[''] before:absolute before:left-3 before:top-7 before:bottom-[-16px] before:w-0.5 before:bg-emerald-200">
+                            <span class="absolute left-0 top-0.5 w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">1</span>
+                            <h4 class="font-bold text-sm text-slate-800">Pembagian Awal Rata</h4>
+                            <p id="step-1-text" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                Memuat rincian langkah 1...
+                            </p>
+                        </div>
+
+                        <!-- Langkah 2 -->
+                        <div class="relative pl-8 before:content-[''] before:absolute before:left-3 before:top-7 before:bottom-[-16px] before:w-0.5 before:bg-emerald-200">
+                            <span class="absolute left-0 top-0.5 w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                            <h4 class="font-bold text-sm text-slate-800">Proses Hibah Penghitung</h4>
+                            <p id="step-2-text" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                Memuat rincian langkah 2...
+                            </p>
+                        </div>
+
+                        <!-- Langkah 3 -->
+                        <div class="relative pl-8">
+                            <span class="absolute left-0 top-0.5 w-6 h-6 rounded-full bg-emerald-900 text-white text-xs font-bold flex items-center justify-center">3</span>
+                            <h4 class="font-bold text-sm text-slate-800">Hasil Akhir & Verifikasi</h4>
+                            <p id="step-3-text" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                Memuat rincian langkah 3...
+                            </p>
+                        </div>
+
+                        <!-- Preview Teks WhatsApp -->
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">Pratinjau Pesan WhatsApp:</span>
+                            <pre id="wa-preview-box" class="bg-cream-100/80 border border-cream-200 rounded-2xl p-4 text-xs text-slate-700 font-sans whitespace-pre-wrap leading-relaxed select-all"></pre>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500 border-t border-cream-200/80 mt-8">
+        <p>Kalkulator Rutinan Shalawat Nariyah &bull; Dirancang untuk memudahkan pembagian bacaan jamaah & santri pondok.</p>
+    </footer>
+
+    <!-- Logika Aplikasi -->
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // Format angka ke ribuan Indonesia (contoh: 4444 -> 4.444)
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID').format(num);
+        }
+
+        // Dapatkan tanggal hari ini dalam format Indonesia
+        function getFormattedDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date().toLocaleDateString('id-ID', options);
+        }
+
+        // Elemen DOM
+        const inputTarget = document.getElementById('input-target');
+        const inputPutra = document.getElementById('input-putra');
+        const inputPutri = document.getElementById('input-putri');
+        const checkAdminIncluded = document.getElementById('check-admin-included');
+        const adminStatusDesc = document.getElementById('admin-status-desc');
+        const totalParticipantsDisplay = document.getElementById('total-participants-display');
+
+        // Elemen Output
+        const validationBanner = document.getElementById('validation-banner');
+        const validationIcon = document.getElementById('validation-icon');
+        const validationTitle = document.getElementById('validation-title');
+        const validationMessage = document.getElementById('validation-message');
+
+        const statusBadge = document.getElementById('status-badge');
+        const resUniformCount = document.getElementById('res-uniform-count');
+        const resUniformDetail = document.getElementById('res-uniform-detail');
+        const resAdminCount = document.getElementById('res-admin-count');
+        const resAdminDetail = document.getElementById('res-admin-detail');
+        const resVerification = document.getElementById('res-verification');
+
+        const step1Text = document.getElementById('step-1-text');
+        const step2Text = document.getElementById('step-2-text');
+        const step3Text = document.getElementById('step-3-text');
+        const waPreviewBox = document.getElementById('wa-preview-box');
+
+        // State teks WhatsApp siap salin
+        let currentWaText = '';
+
+        // Set tanggal pada header
+        document.getElementById('current-date-badge').textContent = getFormattedDate();
+
+        // Fungsi helper tombol + / - dan preset target
+        function adjustCount(type, delta) {
+            const el = type === 'putra' ? inputPutra : inputPutri;
+            let val = parseInt(el.value, 10) || 0;
+            val = Math.max(0, val + delta);
+            el.value = val;
+            calculate();
+        }
+
+        function setTarget(val) {
+            inputTarget.value = val;
+            calculate();
+        }
+
+        // Fungsi utama perhitungan logika Hibah Seragam
+        function calculate() {
+            const target = Math.max(1, parseInt(inputTarget.value, 10) || 0);
+            const putra = Math.max(0, parseInt(inputPutra.value, 10) || 0);
+            const putri = Math.max(0, parseInt(inputPutri.value, 10) || 0);
+            const adminInPutri = checkAdminIncluded.checked;
+
+            // Update deskripsi status checkbox
+            if (adminInPutri) {
+                adminStatusDesc.textContent = "Total peserta = Putra + Putri. Jumlah santri putri lainnya adalah (Putri - 1), dan kamu menanggung selisih hibah bacaan.";
+            } else {
+                adminStatusDesc.textContent = "Penghitung dihitung terpisah di luar angka Putra & Putri. Total peserta = Putra + Putri + 1 (Kamu).";
+            }
+
+            // Total peserta (N)
+            const totalParticipants = adminInPutri ? (putra + putri) : (putra + putri + 1);
+            totalParticipantsDisplay.textContent = `${formatNumber(totalParticipants)} Orang`;
+
+            // Reset banner peringatan
+            validationBanner.classList.add('hidden');
+            validationBanner.className = "hidden rounded-2xl p-4 border shadow-sm transition-all";
+
+            // Validasi jika jumlah peserta minimal tidak terpenuhi
+            if (totalParticipants <= 1 || (adminInPutri && putri === 0 && putra === 0)) {
+                showBanner(
+                    'error',
+                    'Jumlah Peserta Belum Mencukupi',
+                    'Masukkan minimal 2 total peserta (atau minimal 1 santri putri jika penghitung masuk hitungan putri) untuk melakukan pembagian.'
+                );
+                resUniformCount.textContent = '-';
+                resUniformDetail.textContent = 'Menunggu input jumlah santri yang valid';
+                resAdminCount.textContent = '-';
+                resAdminDetail.textContent = '-';
+                resVerification.textContent = '-';
+                return;
+            }
+
+            if (adminInPutri && putri === 0) {
+                showBanner(
+                    'warning',
+                    'Santri Putri Bernilai 0',
+                    'Opsi "Penghitung masuk hitungan Santri Putri" aktif, tetapi jumlah Santri Putri diisi 0. Silakan tambah jumlah Santri Putri minimal 1 atau matikan centang opsi tersebut.'
+                );
+            }
+
+            // Jumlah santri lain selain penghitung (N - 1)
+            const otherParticipants = totalParticipants - 1;
+            const otherPutra = putra;
+            const otherPutri = adminInPutri ? Math.max(0, putri - 1) : putri;
+
+            // 1. Pembagian Awal
+            const base = Math.floor(target / totalParticipants);
+            const remainder = target % totalParticipants;
+            const groupHighCount = remainder; // mendapat (base + 1)
+            const groupBaseCount = totalParticipants - remainder; // mendapat base
+
+            // 2. Perhitungan Hibah untuk Menyeragamkan (N - 1) orang
+            let uniformTarget = remainder > 0 ? (base + 1) : base;
+            let hibahNeeded = remainder > 0 ? (totalParticipants - remainder) : 0;
+            let adminFinal = target - (otherParticipants * uniformTarget);
+            let usedFallbackBase = false;
+
+            // Validasi otomatis jika hibah melebihi jatah awal penghitung (adminFinal < 0)
+            if (adminFinal < 0) {
+                usedFallbackBase = true;
+                // Saran penyesuaian: seragamkan di angka 'base', penghitung menanggung sisa lebihnya
+                uniformTarget = base;
+                adminFinal = target - (otherParticipants * base);
+                hibahNeeded = 0;
+
+                showBanner(
+                    'warning',
+                    'Penyesuaian Otomatis (Jumlah Santri Banyak)',
+                    `Jika semua santri lain diseragamkan ke ${formatNumber(base + 1)} kali, kebutuhan hibah (${formatNumber(totalParticipants - remainder)}) melebihi jatah awal kamu. Sistem otomatis menyeragamkan santri lain di angka dasar ${formatNumber(base)} kali, dan kamu membaca sisanya (${formatNumber(adminFinal)} kali).`
+                );
+            } else if (remainder === 0) {
+                showBanner(
+                    'info',
+                    'Terbagi Habis Tanpa Sisa',
+                    `Target ${formatNumber(target)} habis dibagi ${formatNumber(totalParticipants)} orang. Semua peserta (termasuk kamu) membaca tepat ${formatNumber(base)} kali tanpa perlu hibah.`
+                );
+            }
+
+            // Update UI Kartu Ringkasan Utama
+            resUniformCount.textContent = formatNumber(uniformTarget);
+            resUniformDetail.innerHTML = `Untuk <strong class="text-slate-800">${formatNumber(otherParticipants)} santri</strong> (${formatNumber(otherPutra)} Putra + ${formatNumber(otherPutri)} Putri lainnya)`;
+
+            resAdminCount.textContent = formatNumber(adminFinal);
+            if (usedFallbackBase) {
+                resAdminDetail.textContent = `Jatah dasar ${formatNumber(base)} + sisa pembagian ${formatNumber(adminFinal - base)} bacaan`;
+            } else if (remainder === 0) {
+                resAdminDetail.textContent = `Sama rata dengan seluruh santri lainnya (0 hibah)`;
+            } else {
+                resAdminDetail.textContent = `Dari jatah awal ${formatNumber(uniformTarget)} dikurangi hibah ${formatNumber(hibahNeeded)} bacaan`;
+            }
+
+            // Verifikasi Total
+            const totalCheck = (otherParticipants * uniformTarget) + adminFinal;
+            resVerification.textContent = `(${formatNumber(otherParticipants)} × ${formatNumber(uniformTarget)}) + ${formatNumber(adminFinal)} = ${formatNumber(totalCheck)}`;
+            statusBadge.textContent = totalCheck === target ? `Tepat ${formatNumber(target)}` : `Total ${formatNumber(totalCheck)}`;
+
+            // Update Rincian Langkah 1 - 3
+            if (remainder > 0) {
+                step1Text.innerHTML = `
+                    Total target <strong>${formatNumber(target)}</strong> dibagi <strong>${formatNumber(totalParticipants)} orang</strong> = <strong>${formatNumber(base)}</strong> sisa <strong>${formatNumber(remainder)}</strong>.<br>
+                    &bull; <strong>${formatNumber(groupHighCount)} orang</strong> mendapat jatah awal <strong>${formatNumber(base + 1)} kali</strong>.<br>
+                    &bull; <strong>${formatNumber(groupBaseCount)} orang</strong> mendapat jatah awal <strong>${formatNumber(base)} kali</strong>.
+                `;
+            } else {
+                step1Text.innerHTML = `
+                    Total target <strong>${formatNumber(target)}</strong> dibagi <strong>${formatNumber(totalParticipants)} orang</strong> = <strong>${formatNumber(base)}</strong> (habis tanpa sisa).
+                `;
+            }
+
+            if (usedFallbackBase) {
+                step2Text.innerHTML = `
+                    Karena jumlah peserta cukup banyak dibanding target, menyeragamkan ke ${formatNumber(base + 1)} akan membuat jatah penghitung minus. Maka ${formatNumber(otherParticipants)} santri lain diseragamkan di angka dasar <strong>${formatNumber(base)} kali</strong>, dan sisa <strong>${formatNumber(remainder)} bacaan</strong> ditambahkan ke jatah penghitung.
+                `;
+            } else if (remainder === 0) {
+                step2Text.innerHTML = `
+                    Tidak diperlukan proses hibah karena seluruh ${formatNumber(totalParticipants)} peserta sudah mendapatkan angka yang seragam yaitu <strong>${formatNumber(base)} kali</strong>.
+                `;
+            } else {
+                step2Text.innerHTML = `
+                    Agar <strong>${formatNumber(otherParticipants)} santri lainnya</strong> membaca seragam sebanyak <strong>${formatNumber(uniformTarget)} kali</strong>, kamu menghibahkan <strong>${formatNumber(hibahNeeded)} bacaan</strong> (masing-masing +1 untuk ${formatNumber(hibahNeeded)} santri yang awalnya mendapat ${formatNumber(base)}).<br>
+                    Sisa bacaan kamu: <strong>${formatNumber(uniformTarget)} &minus; ${formatNumber(hibahNeeded)} = ${formatNumber(adminFinal)} kali</strong>.
+                `;
+            }
+
+            step3Text.innerHTML = `
+                &bull; <strong>${formatNumber(otherParticipants)} santri</strong> (${formatNumber(otherPutra)} putra + ${formatNumber(otherPutri)} putri lainnya) membaca <strong>${formatNumber(uniformTarget)} kali</strong>.<br>
+                &bull; <strong>Penghitung (kamu)</strong> membaca <strong>${formatNumber(adminFinal)} kali</strong>.<br>
+                &bull; Total keseluruhan: <strong>(${formatNumber(otherParticipants)} &times; ${formatNumber(uniformTarget)}) + ${formatNumber(adminFinal)} = ${formatNumber(totalCheck)} kali</strong> (Tepat Terpenuhi).
+            `;
+
+            // Susun Teks Pengumuman WhatsApp
+            const todayStr = getFormattedDate();
+            currentWaText = `*PEMBAGIAN RUTINAN SHALAWAT NARIYAH*
+📅 ${todayStr}
+🎯 Target Total: *${formatNumber(target)} kali*
+👥 Total Peserta: *${formatNumber(totalParticipants)} orang* (${formatNumber(putra)} Putra, ${formatNumber(putri)} Putri)
+
+*Rincian Pembagian Bacaan:*
+✅ *Santri Putra (${formatNumber(otherPutra)} orang):* masing-masing membaca *${formatNumber(uniformTarget)} kali*
+✅ *Santri Putri (${formatNumber(otherPutri)} orang):* masing-masing membaca *${formatNumber(uniformTarget)} kali*
+✅ *Penghitung / Admin (1 orang):* membaca *${formatNumber(adminFinal)} kali*
+
+📊 *Total Terkumpul:* ${formatNumber(totalCheck)} bacaan (Tepat Terpenuhi)
+
+_Mohon keikhlasannya untuk membaca sesuai bagian masing-masing. Semoga hajat kita semua dikabulkan oleh Allah SWT. Aamiin._ 🤲✨`;
+
+            waPreviewBox.textContent = currentWaText;
+        }
+
+        // Helper tampilkan banner peringatan/info
+        function showBanner(type, title, msg) {
+            validationBanner.classList.remove('hidden');
+            validationTitle.textContent = title;
+            validationMessage.textContent = msg;
+
+            if (type === 'warning') {
+                validationBanner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+                validationIcon.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i>`;
+            } else if (type === 'error') {
+                validationBanner.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                validationIcon.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
+            } else {
+                validationBanner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                validationIcon.innerHTML = `<i data-lucide="info" class="w-5 h-5 text-emerald-600"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        // Event Listener Input Real-time
+        [inputTarget, inputPutra, inputPutri].forEach(el => {
+            el.addEventListener('input', calculate);
+        });
+        checkAdminIncluded.addEventListener('change', calculate);
+
+        // Tombol Reset ke Default
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            inputTarget.value = 4444;
+            inputPutra.value = 11;
+            inputPutri.value = 32;
+            checkAdminIncluded.checked = true;
+            calculate();
+        });
+
+        // Accordion Rincian Langkah
+        const toggleStepsBtn = document.getElementById('toggle-steps-btn');
+        const stepsContent = document.getElementById('steps-content');
+        const stepsChevron = document.getElementById('steps-chevron');
+
+        toggleStepsBtn.addEventListener('click', () => {
+            const isHidden = stepsContent.classList.toggle('hidden');
+            if (isHidden) {
+                stepsChevron.classList.remove('rotate-180');
+            } else {
+                stepsChevron.classList.add('rotate-180');
+            }
+        });
+
+        // Fitur Copy to Clipboard (Kompatibel dengan iframe menggunakan execCommand fallback)
+        document.getElementById('btn-copy-wa').addEventListener('click', () => {
+            if (!currentWaText) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = currentWaText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                const feedback = document.getElementById('copy-feedback');
+                feedback.classList.remove('hidden');
+                setTimeout(() => {
+                    feedback.classList.add('hidden');
+                }, 3500);
+            } catch (err) {
+                console.error('Gagal menyalin teks:', err);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        });
+
+        // Jalankan kalkulasi awal saat halaman dimuat
+        calculate();
+    </script>
+</body>
+</html>
